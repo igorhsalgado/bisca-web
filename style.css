@@ -292,6 +292,17 @@ h1 {
   font-weight: 600;
 }
 
+.painel-rodada {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex-basis: 100%;
+  padding: 0.75rem;
+  border-radius: var(--raio);
+  background: rgba(245, 197, 66, 0.15);
+  box-shadow: 0 0 0 2px var(--destaque);
+}
+
 /* Cartas: o JS define data-valor e data-naipe; o texto do elemento é o naipe central */
 .carta {
   position: relative;
@@ -416,5 +427,26 @@ h1 {
 
   .centro {
     gap: 0.75rem;
+  }
+}
+
+/* abaixo de 390px o .centro fica mais estreito que a .vaza (3 cartas + gaps) */
+@media (max-width: 389px) {
+  :root {
+    --carta-largura: 40px;
+    --carta-altura: 58px;
+  }
+}
+
+/* abaixo de 340px os rótulos laterais (~80px) apertam o .centro */
+@media (max-width: 340px) {
+  :root {
+    --carta-largura: 34px;
+    --carta-altura: 50px;
+  }
+
+  .rotulo {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.3rem;
   }
 }

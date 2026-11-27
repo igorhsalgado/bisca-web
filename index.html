@@ -20,6 +20,8 @@
           <li>4 jogadores em duplas: você e o parceiro (topo) contra os adversários (esquerda e direita).</li>
           <li>Baralho de 40 cartas (sem 8, 9 e 10). Cada jogador tem 3 cartas na mão.</li>
           <li>A carta virada embaixo do monte define o naipe do trunfo.</li>
+          <li>Com monte, não é preciso seguir o naipe. Sem monte, siga o naipe; sem ele, corte com trunfo.</li>
+          <li>Quem tem o 2 de trunfo pode trocá-lo pela carta virada, na sua vez, enquanto houver monte.</li>
           <li>Valores: Ás 11, 7 10, Rei 4, Valete 3, Dama 2, demais 0 (total 120).</li>
           <li>Na rodada: 61 a 90 pontos, a dupla marca 1; 91 ou mais, marca 2; 60 x 60 ninguém marca.</li>
           <li>Vence a partida a dupla que fizer 4 pontos primeiro.</li>
@@ -79,6 +81,11 @@
           <p id="naipe-trunfo">—</p>
         </div>
         <p id="mensagem" class="mensagem" aria-live="polite"></p>
+        <button type="button" id="btn-trocar" class="botao oculta">Trocar trunfo</button>
+        <div id="painel-rodada" class="painel-rodada oculta">
+          <p id="resultado-rodada" aria-live="polite"></p>
+          <button type="button" id="btn-proxima" class="botao">Próxima rodada</button>
+        </div>
       </aside>
     </section>
 
