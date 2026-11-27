@@ -25,9 +25,9 @@ export function vencedorVaza(vaza, naipeTrunfo) {
 }
 
 // Pontos de partida ganhos a partir dos pontos de cartas da rodada ({ nos, eles }, soma 120).
-// 61-90 marca 1, 91+ marca 2; 60 x 60 ninguém marca.
+// Exatamente 61 marca 2, 62-90 marca 1, 91+ marca 2; 60 x 60 ninguém marca.
 export function pontuarRodada(pontos) {
-  const marca = (p) => (p >= 91 ? 2 : p >= 61 ? 1 : 0);
+  const marca = (p) => (p >= 91 || p === 61 ? 2 : p >= 62 ? 1 : 0);
   return { nos: marca(pontos.nos), eles: marca(pontos.eles) };
 }
 
@@ -35,7 +35,12 @@ export function novaPartida(rng) {
   return novaRodada({ pontosPartida: { nos: 0, eles: 0 }, primeiroDaRodada: null, vencedorPartida: null }, rng);
 }
 
+// Virada 7 ou Ás: o trunfo é o outro naipe da mesma cor. Senão, o naipe da virada.
+const COR_OPOSTA = { ouros: 'copas', copas: 'ouros', paus: 'espadas', espadas: 'paus' };
+export const naipeDoTrunfo = (virada) => (virada.valor === '7' || virada.valor === 'A' ? COR_OPOSTA[virada.naipe] : virada.naipe);
+
 // Embaralha, dá 3 cartas a cada um e vira o trunfo (monte[0], a última carta a ser comprada).
+// estado.trunfo é a carta virada; estado.naipeTrunfo é o naipe efetivo, fixo na rodada (a troca pelo 2 não muda).
 // A 1ª rodada é aberta por 'voce'; a cada nova rodada abre o próximo jogador.
 export function novaRodada(estado, rng = Math.random) {
   if (estado.fase === 'jogando' || estado.vencedorPartida) throw new Error('Rodada em andamento ou partida encerrada');
@@ -44,6 +49,8 @@ export function novaRodada(estado, rng = Math.random) {
   Object.assign(estado, {
     monte,
     trunfo: monte[0],
+    naipeTrunfo: naipeDoTrunfo(monte[0]),
+    seteTrunfoSaiu: false,
     maos: { voce: [], adv1: [], parceiro: [], adv2: [] },
     vaza: [],
     vez: primeiro,
@@ -63,30 +70,36 @@ function comprarTodos(estado, inicio) {
   for (let i = 0; i < JOGADORES.length; i++, j = proximo(j)) estado.maos[j].push(estado.monte.pop());
 }
 
-// Índices da mão de `jogador` que podem ser jogados agora.
-// Com monte: qualquer carta. Monte vazio: seguir o naipe de saída (sem obrigação de superar);
-// sem o naipe, cortar com trunfo; sem nenhum dos dois, qualquer carta.
-export function cartasJogaveis(estado, jogador) {
-  const mao = estado.maos[jogador];
-  const todas = mao.map((_, i) => i);
-  if (estado.monte.length || !estado.vaza.length) return todas;
-  const doNaipe = (naipe) => todas.filter((i) => mao[i].naipe === naipe);
-  const seguir = doNaipe(estado.vaza[0].carta.naipe);
-  if (seguir.length) return seguir;
-  const cortar = doNaipe(estado.trunfo.naipe);
-  return cortar.length ? cortar : todas;
+// Rodada decisiva (última da partida): alguma dupla já tem 2+ pontos, então pode chegar a 4 nesta rodada.
+export const rodadaDecisiva = (estado) => Math.max(estado.pontosPartida.nos, estado.pontosPartida.eles) >= 2;
+
+// Motivo de a carta estar bloqueada (sem contar a exceção de única carta), ou null.
+// Não há obrigação de naipe. Ás de trunfo só depois do 7 de trunfo; o 4º da vaza não joga o 7 de trunfo, salvo na rodada decisiva.
+export function motivoBloqueio(estado, jogador, indice) {
+  const carta = estado.maos[jogador][indice];
+  if (carta.naipe !== estado.naipeTrunfo) return null;
+  if (carta.valor === 'A' && !estado.seteTrunfoSaiu) return 'O Ás de trunfo só sai depois do 7.';
+  if (carta.valor === '7' && estado.vaza.length === 3 && !rodadaDecisiva(estado)) return 'O 4º a jogar não pode usar o 7 de trunfo.';
+  return null;
 }
 
-// Quem tem o 2 de trunfo pode trocá-lo pela carta virada (monte[0]), na sua vez, antes de jogar,
+// Índices da mão de `jogador` que podem ser jogados agora. Se todas estiverem bloqueadas, todas valem.
+export function cartasJogaveis(estado, jogador) {
+  const todas = estado.maos[jogador].map((_, i) => i);
+  const livres = todas.filter((i) => !motivoBloqueio(estado, jogador, i));
+  return livres.length ? livres : todas;
+}
+
+// Quem tem o 2 do naipe efetivo do trunfo pode trocá-lo pela carta virada (monte[0]), na sua vez, antes de jogar,
 // enquanto o monte tiver mais de uma carta (sem troca quando a virada é a última a ser comprada).
 const indiceDoDois = (estado, jogador) =>
-  estado.maos[jogador].findIndex((c) => c.valor === '2' && c.naipe === estado.trunfo.naipe);
+  estado.maos[jogador].findIndex((c) => c.valor === '2' && c.naipe === estado.naipeTrunfo);
 
 export function podeTrocarTrunfo(estado, jogador) {
   return estado.fase === 'jogando' && estado.vez === jogador && estado.monte.length > 1 && indiceDoDois(estado, jogador) >= 0;
 }
 
-// Faz a troca e devolve a carta recebida (a antiga virada). estado.trunfo passa a ser o 2.
+// Faz a troca e devolve a carta recebida (a antiga virada). estado.trunfo passa a ser o 2; naipeTrunfo não muda.
 export function trocarTrunfo(estado, jogador) {
   if (!podeTrocarTrunfo(estado, jogador)) throw new Error(`${jogador} não pode trocar o trunfo`);
   const mao = estado.maos[jogador];
@@ -103,6 +116,7 @@ export function jogarCarta(estado, jogador, indice) {
   if (!cartasJogaveis(estado, jogador).includes(indice)) throw new Error(`Jogada inválida: ${indice}`);
   const [carta] = mao.splice(indice, 1);
   estado.vaza.push({ jogador, carta });
+  if (carta.valor === '7' && carta.naipe === estado.naipeTrunfo) estado.seteTrunfoSaiu = true;
   estado.vez = estado.vaza.length === JOGADORES.length ? null : proximo(jogador);
   return carta;
 }
@@ -112,7 +126,7 @@ export function jogarCarta(estado, jogador, indice) {
 export function fecharVaza(estado) {
   if (estado.fase !== 'jogando') throw new Error('Rodada não está em andamento');
   if (estado.vaza.length !== JOGADORES.length) throw new Error('Vaza incompleta');
-  const { jogador: vencedor } = vencedorVaza(estado.vaza, estado.trunfo.naipe);
+  const { jogador: vencedor } = vencedorVaza(estado.vaza, estado.naipeTrunfo);
   const pontos = estado.vaza.reduce((s, j) => s + pontosCarta(j.carta), 0);
   estado.pontosRodada[equipe(vencedor)] += pontos;
   estado.ultimaVaza = { cartas: estado.vaza, vencedor, pontos };

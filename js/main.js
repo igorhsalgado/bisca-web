@@ -1,5 +1,5 @@
 // Liga o motor (regras.js, ia.js) à interface: renderiza o estado e agenda as jogadas dos bots.
-import { JOGADORES, novaPartida, novaRodada, jogarCarta, fecharVaza, cartasJogaveis, podeTrocarTrunfo, trocarTrunfo } from './regras.js';
+import { JOGADORES, novaPartida, novaRodada, jogarCarta, fecharVaza, cartasJogaveis, motivoBloqueio, podeTrocarTrunfo, trocarTrunfo } from './regras.js';
 import { jogarBot } from './ia.js';
 
 const TELAS = ['tela-inicio', 'tela-jogo', 'tela-fim'];
@@ -57,7 +57,7 @@ function render() {
   $('monte-contador').textContent = estado.monte.length;
   $('monte').classList.toggle('oculta', !estado.monte.length);
   $('trunfo').replaceChildren(...(estado.monte.length ? [criarCarta(estado.trunfo)] : []));
-  $('naipe-trunfo').textContent = `${SIMBOLOS[estado.trunfo.naipe]} ${estado.trunfo.naipe}`;
+  $('naipe-trunfo').textContent = `${SIMBOLOS[estado.naipeTrunfo]} ${estado.naipeTrunfo}`;
 
   document.querySelectorAll('#vaza .posicao').forEach((pos) => {
     const jogada = estado.vaza.find((v) => v.jogador === pos.dataset.jogador);
@@ -110,7 +110,7 @@ function jogarHumano(indice) {
   try {
     jogarCarta(estado, 'voce', indice);
   } catch {
-    mensagem('Jogada inválida: siga o naipe ou corte com trunfo.');
+    mensagem(motivoBloqueio(estado, 'voce', indice) ?? 'Jogada inválida.');
     return;
   }
   avancar();

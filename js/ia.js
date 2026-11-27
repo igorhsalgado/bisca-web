@@ -5,7 +5,7 @@ import { pontosCarta, forca, equipe, vencedorVaza, cartasJogaveis, podeTrocarTru
 // ponytail: heurística gulosa de uma vaza, sem memória de cartas já saídas; melhorar contando cartas se ficar fraca.
 export function escolherCarta(estado, jogador) {
   const mao = estado.maos[jogador];
-  const naipeTrunfo = estado.trunfo.naipe;
+  const naipeTrunfo = estado.naipeTrunfo;
   const vaza = estado.vaza;
   const ehTrunfo = (c) => c.naipe === naipeTrunfo;
   // Custo de gastar a carta: trunfo sempre por último; pontos já crescem junto com a força.
