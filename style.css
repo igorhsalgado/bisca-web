@@ -121,7 +121,7 @@ h1 {
 
 .mesa {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto 1fr auto;
   grid-template-areas:
     ". parceiro ."
@@ -168,6 +168,10 @@ h1 {
   padding: 0.2rem 0.75rem;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mao {
@@ -198,13 +202,16 @@ h1 {
 
 .baralho {
   position: relative;
-  width: calc(var(--carta-largura) * 1.6);
+  /* trunfo deitado ocupa a altura da carta na horizontal; o monte cobre só ~30% dele */
+  width: calc(var(--carta-altura) + var(--carta-largura) * 0.6);
   height: var(--carta-altura);
 }
 
 .trunfo {
   position: absolute;
-  left: 0;
+  left: calc((var(--carta-altura) - var(--carta-largura)) / 2);
+  width: var(--carta-largura);
+  height: var(--carta-altura);
   top: 50%;
   transform: translateY(-50%) rotate(90deg);
 }
@@ -242,6 +249,8 @@ h1 {
     ". voce .";
   place-items: center;
   gap: 0.25rem;
+  /* as cartas (altura cheia) passam 20% acima/abaixo das linhas de 60% */
+  padding-block: calc(var(--carta-altura) * 0.2);
 }
 
 .posicao-parceiro { grid-area: parceiro; }
@@ -361,7 +370,7 @@ h1 {
 /* Responsivo */
 @media (max-width: 800px) {
   #tela-jogo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .placar {
@@ -391,7 +400,7 @@ h1 {
   }
 
   .mesa {
-    gap: 0.5rem;
+    gap: 0.5rem 0.25rem;
     padding: 0.5rem;
     border-width: 6px;
   }
@@ -402,6 +411,7 @@ h1 {
 
   .rotulo {
     font-size: 0.75rem;
+    padding: 0.2rem 0.4rem;
   }
 
   .centro {
