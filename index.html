@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bisca</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main>
+    <section id="tela-inicio" class="tela" aria-labelledby="titulo-inicio">
+      <h1 id="titulo-inicio">Bisca</h1>
+      <p class="subtitulo">Você e seu parceiro contra dois adversários</p>
+      <button type="button" id="btn-jogar" class="botao">Jogar</button>
+
+      <details class="regras">
+        <summary>Regras</summary>
+        <ul>
+          <li>4 jogadores em duplas: você e o parceiro (topo) contra os adversários (esquerda e direita).</li>
+          <li>Baralho de 40 cartas (sem 8, 9 e 10). Cada jogador tem 3 cartas na mão.</li>
+          <li>A carta virada embaixo do monte define o naipe do trunfo.</li>
+          <li>Valores: Ás 11, 7 10, Rei 4, Valete 3, Dama 2, demais 0 (total 120).</li>
+          <li>Na rodada: 61 a 90 pontos, a dupla marca 1; 91 ou mais, marca 2; 60 x 60 ninguém marca.</li>
+          <li>Vence a partida a dupla que fizer 4 pontos primeiro.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section id="tela-jogo" class="tela oculta" aria-label="Mesa de jogo">
+      <div class="mesa">
+        <div class="jogador jogador-parceiro">
+          <span class="rotulo">Parceiro</span>
+          <div id="mao-parceiro" class="mao"></div>
+        </div>
+
+        <div class="jogador jogador-adv2">
+          <span class="rotulo">Adversário 2</span>
+          <div id="mao-adv2" class="mao"></div>
+        </div>
+
+        <div class="centro">
+          <div class="baralho">
+            <div id="monte" class="monte" aria-label="Monte">
+              <span id="monte-contador" class="contador">0</span>
+            </div>
+            <div id="trunfo" class="trunfo" aria-label="Carta de trunfo"></div>
+          </div>
+          <div id="vaza" class="vaza" aria-label="Cartas jogadas">
+            <div class="posicao posicao-parceiro" data-jogador="parceiro"></div>
+            <div class="posicao posicao-adv2" data-jogador="adv2"></div>
+            <div class="posicao posicao-adv1" data-jogador="adv1"></div>
+            <div class="posicao posicao-voce" data-jogador="voce"></div>
+          </div>
+        </div>
+
+        <div class="jogador jogador-adv1">
+          <span class="rotulo">Adversário 1</span>
+          <div id="mao-adv1" class="mao"></div>
+        </div>
+
+        <div class="jogador jogador-voce">
+          <span class="rotulo">Você</span>
+          <div id="mao-voce" class="mao"></div>
+        </div>
+      </div>
+
+      <aside class="placar" aria-label="Placar">
+        <div class="placar-bloco">
+          <h2>Partida</h2>
+          <p><span>Nós</span> <strong id="partida-nos">0</strong> x <strong id="partida-eles">0</strong> <span>Eles</span></p>
+        </div>
+        <div class="placar-bloco">
+          <h2>Rodada</h2>
+          <p><span>Nós</span> <strong id="rodada-nos">0</strong> x <strong id="rodada-eles">0</strong> <span>Eles</span></p>
+        </div>
+        <div class="placar-bloco">
+          <h2>Trunfo</h2>
+          <p id="naipe-trunfo">—</p>
+        </div>
+        <p id="mensagem" class="mensagem" aria-live="polite"></p>
+      </aside>
+    </section>
+
+    <section id="tela-fim" class="tela oculta" aria-labelledby="titulo-fim">
+      <h1 id="titulo-fim">Fim de partida</h1>
+      <p id="mensagem-vencedor" class="subtitulo"></p>
+      <p class="placar-final">Nós <strong id="final-nos">0</strong> x <strong id="final-eles">0</strong> Eles</p>
+      <button type="button" id="btn-jogar-novamente" class="botao">Jogar novamente</button>
+    </section>
+  </main>
+</body>
+</html>
